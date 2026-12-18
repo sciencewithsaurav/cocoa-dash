@@ -101,9 +101,10 @@ h2{font-size:36px;line-height:1.05;margin:0;color:#6b2e14}
     <p>You grabbed the Choco Golem's chocolate, and now it's after you. Run through five worlds!</p>
     <div class="how">
       <div><b>Swipe left / right</b>Change lane</div>
-      <div><b>Swipe up or tap</b>Jump fences and slimes</div>
+      <div><b>Swipe up</b>Jump fences and slimes</div>
       <div><b>Swipe down</b>Slide under bats and bars</div>
-      <div><b>Keyboard</b>Arrow keys or WASD, P to pause</div>
+      <div><b>Tap / double tap</b>Slow down / speed up</div>
+      <div><b>Keyboard</b>Arrows or WASD, Space jump, Q slow, E fast, P pause</div>
     </div>
     <div class="warn">Bump a fence or slime and you <b>stumble</b>: the golem catches up. Stumble again while it's close and you're caught.</div>
     <div class="legend">
@@ -176,7 +177,8 @@ const cv=renderer.domElement;
 const scene=new T.Scene();
 scene.fog=new T.Fog(C('#f4a9a6'),40,135);
 const cam=new T.PerspectiveCamera(60,1,.1,900);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?70:56;cam.updateProjectionMatrix()}
+let spdMode='',spdT=0,spdF=1,baseFov=56;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;baseFov=cam.fov=w/h<.8?70:56;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 /* ---------- helpers ---------- */
@@ -598,7 +600,7 @@ function spawnRow(z){
 }
 function reset(){
   for(const o of objs)scene.remove(o.g);objs=[];
-  dist=0;chocs=0;toNext=30;shield=0;pw={magnet:0,jet:0,sneak:0,mult:0};coins=0;runScore=0;safe=0;nextMile=500;level=0;setWorld(0);near=0;intro=0;caughtT=0;shake=0;stumbleCD=0;
+  dist=0;chocs=0;toNext=30;shield=0;pw={magnet:0,jet:0,sneak:0,mult:0};coins=0;runScore=0;safe=0;nextMile=500;level=0;setWorld(0);near=0;intro=0;caughtT=0;shake=0;stumbleCD=0;spdMode='';spdT=0;spdF=1;
   Object.assign(pl,{lane:0,prev:0,x:0,y:0,vy:0,slide:0,stum:0});
 }
 
@@ -642,6 +644,7 @@ function stumble(){
 /* ---------- input ---------- */
 function act(a){
   if(state!=='play')return;
+  if(a==='S'||a==='F'){spdMode=a==='S'?'slow':'fast';spdT=3;sfx(a==='S'?'slide':'power');return}
   if(a==='L'&&pl.lane>-1){pl.prev=pl.lane;pl.lane--}
   else if(a==='R'&&pl.lane<1){pl.prev=pl.lane;pl.lane++}
   else if(a==='U'&&pl.y<.05&&pw.jet<=0){pl.vy=pw.sneak>0?15.5:11.5;pl.slide=0;sfx('jump')}
@@ -649,7 +652,7 @@ function act(a){
 }
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
-  const m={arrowleft:'L',a:'L',arrowright:'R',d:'R',arrowup:'U',w:'U',' ':'U',arrowdown:'D',s:'D'}[k];
+  const m={arrowleft:'L',a:'L',arrowright:'R',d:'R',arrowup:'U',w:'U',' ':'U',arrowdown:'D',s:'D',q:'S',e:'F'}[k];
   if(m){e.preventDefault();if(state==='menu'||state==='over'){if(k===' ')start();return}act(m)}
   else if(k==='p'||k==='escape'){state==='play'?pause():resume()}
   else if(k==='enter'&&(state==='menu'||state==='over'))start();
@@ -660,7 +663,8 @@ cv.addEventListener('pointermove',e=>{
   if(!down||swiped)return;const dx=e.clientX-sx,dy=e.clientY-sy;
   if(Math.max(Math.abs(dx),Math.abs(dy))>24){swiped=true;act(Math.abs(dx)>Math.abs(dy)?(dx<0?'L':'R'):(dy<0?'U':'D'))}
 });
-cv.addEventListener('pointerup',()=>{if(down&&!swiped)act('U');down=false});
+let tapT=null;
+cv.addEventListener('pointerup',()=>{if(down&&!swiped){if(tapT){clearTimeout(tapT);tapT=null;act('F')}else tapT=setTimeout(()=>{tapT=null;act('S')},260)}down=false});
 cv.addEventListener('pointercancel',()=>{down=false});
 $('playBtn').onclick=start;$('againBtn').onclick=start;
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=toMenu;
@@ -681,7 +685,7 @@ const lookAt=new T.Vector3();
 function update(dt){
   t+=dt;
   const moving=state==='play'||state==='menu';
-  if(state==='play'){speed=Math.min(36,13+Math.min(dist/60,15)+level*1.3);toNext-=speed*dt;if(toNext<=0){spawnRow(120);toNext=11+speed*.42}}
+  if(state==='play'){if(spdT>0){spdT-=dt;if(spdT<=0)spdMode=''}spdF+=((spdMode==='slow'?.65:spdMode==='fast'?1.4:1)-spdF)*Math.min(1,dt*5);speed=Math.min(36,13+Math.min(dist/60,15)+level*1.3)*spdF;toNext-=speed*dt;if(toNext<=0){spawnRow(120);toNext=11+speed*.42}}
   else if(state==='menu')speed=8;
   const dz=moving?speed*dt:0;
   if(moving){
@@ -726,7 +730,7 @@ function update(dt){
   P.bubble.visible=!!shield;if(shield)P.bubble.material.opacity=.22+Math.sin(t*6)*.06;
 
   /* golem */
-  const close=near>0||intro>0||state==='menu';
+  const close=near>0||intro>0||state==='menu'||(spdMode==='slow'&&state==='play');
   let gz=close?3.6:6.6,gx=close?pl.x+(pl.x>.1?-1.75:1.75):pl.x;
   if(dead){gz=1.3;gx=pl.x+.3}
   GO.g.position.z+=(gz-GO.g.position.z)*Math.min(1,dt*(dead?6:2.5));
@@ -749,6 +753,7 @@ function update(dt){
   else{camLift+=((pw.jet>0?3.6:0)-camLift)*Math.min(1,dt*3);cam.position.set(camX,4.6+camLift,8.6);lookAt.set(camX*.9,1+camLift*.9,-5)}
   if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.6}
   cam.lookAt(lookAt);
+  {const f=baseFov+(state==='play'?(spdF-1)*14:0);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}}
   sky.position.copy(cam.position);back.position.set(cam.position.x,0,cam.position.z);
   sunL.position.set(pl.x-9,15,6);sunL.target.position.set(pl.x,0,-6);
   lampMat.emissiveIntensity=Math.sin(t*8)>0?2:.2;
@@ -784,10 +789,10 @@ function update(dt){
 /* ---------- HUD ---------- */
 let lastHud='';
 function hud(){
-  const act=PWK.filter(k=>k==='shield'?shield:pw[k]>0),key=score()+'|'+chocs+'|'+coins+'|'+act.map(k=>k+(k==='shield'?'':Math.ceil(pw[k]))).join();
+  const act=PWK.filter(k=>k==='shield'?shield:pw[k]>0),key=score()+'|'+chocs+'|'+coins+'|'+act.map(k=>k+(k==='shield'?'':Math.ceil(pw[k]))).join()+spdMode+Math.ceil(spdT);
   if(key===lastHud)return;lastHud=key;
   $('score').textContent=score();$('chocs').textContent=chocs;$('coinsH').textContent=coins;$('mx').textContent=pw.mult>0?'x2':'';
-  $('pws').innerHTML=act.map(k=>'<div class="pill pw" style="background:'+PCOL[k]+'">'+PNAME[k]+(k==='shield'?'':' '+Math.ceil(pw[k])+'s')+'</div>').join('');
+  $('pws').innerHTML=act.map(k=>'<div class="pill pw" style="background:'+PCOL[k]+'">'+PNAME[k]+(k==='shield'?'':' '+Math.ceil(pw[k])+'s')+'</div>').join('')+(spdMode?'<div class="pill pw" style="background:'+(spdMode==='slow'?'#4aa3ff':'#ff5a36')+'">'+(spdMode==='slow'?'Slow ':'Fast ')+Math.ceil(spdT)+'s</div>':'');
 }
 
 /* ---------- boot ---------- */
