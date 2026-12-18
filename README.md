@@ -1,6 +1,6 @@
-# Cocoa Dash
+# Choco Run
 
-A 3D endless runner game that runs in the browser, on phones and computers. A giant Choco Golem chases you down a candy road. Swipe to change lanes, jump and slide. Collect coins and chocolate, grab power-ups (jetpack, magnet, shield, super sneakers, double score), unlock characters and buy upgrades.
+A 3D endless runner game that runs in the browser, on phones and computers. A fiery Lava Monster chases you down a candy road through five worlds, day and night. Swipe to change lanes, jump and slide. Pick your route at forks in the road, cross bridges and race through tunnels. Collect coins and chocolate, grab power-ups (jetpack, magnet, shield, super sneakers, double score), unlock characters and buy upgrades.
 
 ## Play
 
@@ -9,8 +9,14 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repository (Set
 ## Controls
 
 - Swipe left / right: change lane
-- Swipe up or tap: jump
+- Swipe up: jump
 - Swipe down: slide
-- Keyboard: arrow keys or WASD, P to pause
+- Tap: slow down for 3 seconds (the monster catches up)
+- Double tap: speed up for 3 seconds
+- Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, P to pause
+
+## Forks in the road
+
+Stay in a lane as you reach a fork to choose your route: left for the Coin Trail, straight for 150 bonus points, right for the Power Path.
 
 Built with [Three.js](https://threejs.org/) (r128, loaded from cdnjs).
