@@ -13,7 +13,9 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repository (Set
 - Swipe down: slide
 - Tap: slow down for 3 seconds (the monster catches up)
 - Double tap: speed up for 3 seconds
-- Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, P to pause
+- 💡 Lamp button: light up the road at night
+- 🦨 Spray button: skunk spray scares the Lava Monster away for 12 seconds (recharges in 25 seconds)
+- Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, L for the lamp, K for skunk spray, P to pause
 
 ## Forks in the road
 
