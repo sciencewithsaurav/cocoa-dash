@@ -1,6 +1,8 @@
 # Choco Run
 
-A 3D endless runner game that runs in the browser, on phones and computers. A fiery Lava Monster chases you down a candy road through five worlds, day and night. Swipe to change lanes, jump and slide. Pick your route where the road splits left and right, find your way through pitch-black dark zones with your lamp, cross bridges and race through tunnels. Collect coins and chocolate, grab power-ups (jetpack, magnet, shield, super sneakers, double score), unlock characters and buy upgrades.
+A 3D endless runner game that runs in the browser, on phones and computers. A fiery Lava Monster chases you across candy fields through five worlds, day and night. Swipe to change lanes, jump and slide. Pick your route where the field splits left and right, find your way through pitch-black dark zones with your lamp, cross bridges and race through tunnels. Collect coins and chocolate, grab power-ups (jetpack, magnet, shield, super sneakers, double score), unlock characters and buy upgrades.
+
+You run on green grass fields instead of roads: mowed grass with rows of daisies marking the three lanes and leafy hedges along the edges. All the coins, chocolate, obstacles and power-ups are on the fields.
 
 ## Play
 
@@ -23,7 +25,7 @@ When you fly, the Lava Monster spreads its lava wings and flies after you, using
 
 ## Forks in the road
 
-Some forks split the road into 2 or 3 separate roads that never join again. Each road has its own sign (Coin Trail, Shortcut +300 or Power Path) and runs into its own tunnel through Choco Mountain, so once you pick one there is no turning back. Change lanes before the fork to choose your road.
+Some forks split the field into 2 or 3 separate fields that never join again. Each one has its own sign (Coin Trail, Shortcut +300 or Power Path) and runs into its own tunnel through Choco Mountain, so once you pick one there is no turning back. Change lanes before the fork to choose your road.
 
 Sometimes the road splits into two separate paths around an island. Swipe left or right before the split to choose: one side is the Coin Path, full of coins, and the other is a Shortcut with more obstacles and 300 bonus points. The signs at the split tell you which is which.
 

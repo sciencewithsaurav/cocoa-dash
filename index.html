@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Choco Run</title>
-<meta name="claude:search" content="Choco Run is a 3D endless runner game for phones and computers. A fiery Lava Monster chases you down a three-lane candy road through day and night, over bridges, through tunnels and across forks in the road, while you swipe to change lanes, jump and slide, collect chocolate bars and dodge monsters, slimes, bats and barriers. Stumble twice and the Lava Monster catches you. Collect coins to unlock characters and upgrade power-ups like the jetpack, magnet, super sneakers and double score. Similar in style to lane-based chase runner games; works with touch swipes or the keyboard.">
+<meta name="claude:search" content="Choco Run is a 3D endless runner game for phones and computers. A fiery Lava Monster chases you across three-lane candy fields through day and night, over bridges, through tunnels and across forks in the fields, while you swipe to change lanes, jump and slide, collect chocolate bars and dodge monsters, slimes, bats and barriers. Stumble twice and the Lava Monster catches you. Collect coins to unlock characters and upgrade power-ups like the jetpack, magnet, super sneakers and double score. Similar in style to lane-based chase runner games; works with touch swipes or the keyboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -222,14 +222,15 @@ function pivot(x,y,z,parent){const g=new T.Group();g.position.set(x,y,z);parent.
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- textures ---------- */
-const roadTex=tex(256,256,(g,w,h)=>{
-  g.fillStyle='#e2a86c';g.fillRect(0,0,w,h/2);g.fillStyle='#d79c5e';g.fillRect(0,h/2,w,h/2);
-  for(let i=0;i<500;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,240,210':'120,60,20'},.08)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
-  g.fillStyle='rgba(110,50,20,.35)';g.fillRect(0,0,w,4);g.fillRect(0,h/2,w,4);
-  g.fillStyle='rgba(255,248,236,.92)';for(const x of[w/3,w*2/3]){g.fillRect(x-3,h*.12,6,h*.28);g.fillRect(x-3,h*.62,6,h*.28)}
-  const sh=g.createLinearGradient(0,0,w,0);sh.addColorStop(0,'rgba(80,30,10,.3)');sh.addColorStop(.12,'rgba(80,30,10,0)');sh.addColorStop(.88,'rgba(80,30,10,0)');sh.addColorStop(1,'rgba(80,30,10,.3)');g.fillStyle=sh;g.fillRect(0,0,w,h);
-},1,LEN/6);
-const curbTex=tex(64,64,(g,w,h)=>{g.fillStyle='#fff3e6';g.fillRect(0,0,w,h);g.fillStyle='#ff3d63';g.fillRect(0,0,w,h/2)},1,LEN/1.5);
+const fieldDraw=(g,w,h,lines=[w/3,w*2/3])=>{
+  g.fillStyle='#6cc24a';g.fillRect(0,0,w,h/2);g.fillStyle='#5cb03f';g.fillRect(0,h/2,w,h/2);
+  for(let i=0;i<2600;i++){const x=Math.random()*w,y=Math.random()*h,l=3+Math.random()*6;g.strokeStyle=Math.random()<.5?'rgba(30,90,20,.28)':'rgba(190,240,140,.28)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y-l);g.stroke()}
+  for(let i=0;i<14;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.85)':'rgba(255,220,80,.85)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,1.6,0,7);g.fill()}
+  for(const x of lines)for(let y=6;y<h;y+=16){g.fillStyle='rgba(255,255,240,.95)';g.beginPath();g.arc(x+(Math.random()-.5)*3,y,3.2,0,7);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,1.3,0,7);g.fill()}
+  const sh=g.createLinearGradient(0,0,w,0);sh.addColorStop(0,'rgba(20,60,10,.35)');sh.addColorStop(.12,'rgba(20,60,10,0)');sh.addColorStop(.88,'rgba(20,60,10,0)');sh.addColorStop(1,'rgba(20,60,10,.35)');g.fillStyle=sh;g.fillRect(0,0,w,h);
+};
+const roadTex=tex(256,256,(g,w,h)=>fieldDraw(g,w,h),1,LEN/6);
+const curbTex=tex(64,64,(g,w,h)=>{g.fillStyle='#2f7a2a';g.fillRect(0,0,w,h);for(let i=0;i<160;i++){g.fillStyle=Math.random()<.5?'rgba(15,50,12,.5)':'rgba(120,200,80,.5)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,2+Math.random()*3,0,7);g.fill()}for(let i=0;i<4;i++){g.fillStyle=pick(['#ff6fb5','#ffffff','#ffd23f']);g.beginPath();g.arc(Math.random()*w,Math.random()*h,2.2,0,7);g.fill()}},1,LEN/1.5);
 const grassTex=tex(256,256,(g,w,h)=>{
   g.fillStyle='#e4e4e4';g.fillRect(0,0,w,h);
   for(let i=0;i<2200;i++){const v=Math.random();g.fillStyle=v<.5?'rgba(0,0,0,'+(.04+v*.12)+')':'rgba(255,255,255,'+(v-.5)*.5+')';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*3,2+Math.random()*4)}
@@ -366,8 +367,8 @@ const curbMat=new T.MeshStandardMaterial({map:curbTex,roughness:.4});
 const curbSegs=[],SEGL=6,SEGN=Math.ceil((LEN+18)/SEGL);
 const curbSegTex=curbTex.clone();curbSegTex.needsUpdate=true;curbSegTex.repeat.set(1,SEGL/1.5);
 const curbSegMat=new T.MeshStandardMaterial({map:curbSegTex,roughness:.4});
-{const cG=new T.BoxGeometry(.5,.22,SEGL),eG=new T.BoxGeometry(1,.08,SEGL),eM=M('#4f2210',{r:.8});
-for(let i=0;i<SEGN;i++){const g=new T.Group();for(const s of[-1,1]){mesh(cG,curbSegMat,s*(RW+.25),.11,0,1,1,1,g).castShadow=false;mesh(eG,eM,s*(RW+1),.04,0,1,1,1,g).castShadow=false}g.position.z=15-i*SEGL;scene.add(g);curbSegs.push(g)}}
+{const cG=new T.BoxGeometry(.5,.42,SEGL),eG=new T.BoxGeometry(1,.08,SEGL),eM=M('#7a5232',{r:.95});
+for(let i=0;i<SEGN;i++){const g=new T.Group();for(const s of[-1,1]){mesh(cG,curbSegMat,s*(RW+.25),.21,0,1,1,1,g).castShadow=false;mesh(eG,eM,s*(RW+1),.04,0,1,1,1,g).castShadow=false}g.position.z=15-i*SEGL;scene.add(g);curbSegs.push(g)}}
 
 /* ---------- scenery ---------- */
 const CANDY=['#ff4d8d','#ffc83d','#4cc9f0','#a77bff','#ff8a3d','#ff6fb5'];
@@ -551,7 +552,7 @@ function stepPieces(dt,dz){
     if(p.half)clr.push([z-p.half-1,z+p.half+1]);
     if(p.kind==='split'){const r=[z-p.L-2,z+2];clr.push(r);splitClr.push(r);SPL.push({zs:z,L:p.L});
       if(state==='play'){
-        if(!p.warned&&z>-50){p.warned=1;toast('The road splits! Go left or right')}
+        if(!p.warned&&z>-50){p.warned=1;toast('The field splits! Go left or right')}
         if(!p.entered&&z>0){p.entered=1;if(pl.lane===0){pl.prev=0;pl.lane=pl.x<0?-1:pl.x>0?1:(Math.random()<.5?-1:1);toast('Pick a side!')}}
         if(!p.awarded&&z>=p.L){p.awarded=1;if(p.types[pl.lane<0?0:1]==='short'){runScore+=300;sfx('gold');toast('Shortcut bonus +300!')}}}
       if(z<p.L+40)continue}
@@ -583,11 +584,7 @@ function ribbonGeo(L,n,cxF,wF,y,vS){const pos=[],uv=[],idx=[];
 function wallGeo(L,n,xF,y0,y1,vS){const pos=[],uv=[],idx=[];
   for(let i=0;i<=n;i++){const u=i/n*L,x=xF(u);pos.push(x,y0,-u,x,y1,-u);uv.push(0,u/vS,1,u/vS);if(i<n){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-const pathTex=tex(256,256,(g,w,h)=>{g.fillStyle='#e2a86c';g.fillRect(0,0,w,h/2);g.fillStyle='#d79c5e';g.fillRect(0,h/2,w,h/2);
-  for(let i=0;i<500;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,240,210':'120,60,20'},.08)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
-  g.fillStyle='rgba(110,50,20,.35)';g.fillRect(0,0,w,4);g.fillRect(0,h/2,w,4);
-  g.fillStyle='rgba(255,248,236,.9)';g.fillRect(w/2-3,h*.15,6,h*.25);g.fillRect(w/2-3,h*.65,6,h*.25);
-  const sh=g.createLinearGradient(0,0,w,0);sh.addColorStop(0,'rgba(80,30,10,.35)');sh.addColorStop(.15,'rgba(80,30,10,0)');sh.addColorStop(.85,'rgba(80,30,10,0)');sh.addColorStop(1,'rgba(80,30,10,.35)');g.fillStyle=sh;g.fillRect(0,0,w,h)});
+const pathTex=tex(256,256,(g,w,h)=>fieldDraw(g,w,h,[w/2]));
 const pathMat=new T.MeshStandardMaterial({map:pathTex,roughness:.7});
 const curbRibTex=curbTex.clone();curbRibTex.needsUpdate=true;curbRibTex.repeat.set(1,1);
 const curbRibMat=new T.MeshStandardMaterial({map:curbRibTex,roughness:.4,side:T.DoubleSide});
@@ -599,9 +596,9 @@ function makeSplit(L,types){
     const cx=u=>s*(LANE+b(u));
     const pm=new T.Mesh(ribbonGeo(L,n,cx,()=>3.1,.03,6),pathMat);pm.receiveShadow=true;g.add(pm);
     const ox=u=>cx(u)+s*1.78;
-    const ct=new T.Mesh(ribbonGeo(L,n,ox,()=>.46,.22,1.5),curbRibMat);ct.receiveShadow=true;g.add(ct);
-    for(const e of[-.23,.23]){const w=new T.Mesh(wallGeo(L,n,u=>ox(u)+e,0,.22,1.5),curbRibMat);w.receiveShadow=true;g.add(w)}
-    const eg=new T.Mesh(ribbonGeo(L,n,u=>ox(u)+s*.75,()=>1,.04,4),M('#4f2210',{r:.8}));eg.receiveShadow=true;g.add(eg);
+    const ct=new T.Mesh(ribbonGeo(L,n,ox,()=>.46,.42,1.5),curbRibMat);ct.receiveShadow=true;g.add(ct);
+    for(const e of[-.23,.23]){const w=new T.Mesh(wallGeo(L,n,u=>ox(u)+e,0,.42,1.5),curbRibMat);w.receiveShadow=true;g.add(w)}
+    const eg=new T.Mesh(ribbonGeo(L,n,u=>ox(u)+s*.75,()=>1,.04,4),M('#7a5232',{r:.95}));eg.receiveShadow=true;g.add(eg);
   }
   const hw=u=>(.72+b(u))*ss(0,7,u)*(1-ss(L-7,L,u));
   const top=new T.Mesh(ribbonGeo(L,n,()=>0,u=>2*hw(u),.32,4),islandMat);top.receiveShadow=true;top.castShadow=true;g.add(top);
@@ -639,14 +636,14 @@ const brW=(B,u)=>B.w+(2*RW-B.w)*xfE(u);
 function xRibbon(L,n,cxF,wF,uLF,uRF,y,vS){const pos=[],uv=[],idx=[];
   for(let i=0;i<=n;i++){const u=i/n*L,cx=cxF(u),w=wF(u);pos.push(cx-w/2,y,-u,cx+w/2,y,-u);uv.push(uLF(u),u/vS,uRF(u),u/vS);if(i<n){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-const edgeStripMat=M('#4f2210',{r:.8});
+const edgeStripMat=M('#7a5232',{r:.95});
 const goreTex=stripeTex('#ffd23f','#3a2414');goreTex.repeat.set(2,1);
 const goreMat=new T.MeshStandardMaterial({map:goreTex,roughness:.6});
 function curbAlong(g,u0,u1,xF,side){
   const L=u1-u0,n=Math.max(4,Math.ceil(L/1.5)),f=u=>xF(u+u0),gr=new T.Group();gr.position.z=-u0;g.add(gr);
   const cx=u=>f(u)+side*.25;
-  const top=new T.Mesh(ribbonGeo(L,n,cx,()=>.5,.22,1.5),curbRibMat);top.receiveShadow=true;gr.add(top);
-  for(const e of[-.25,.25])gr.add(new T.Mesh(wallGeo(L,n,u=>cx(u)+e,0,.22,1.5),curbRibMat));
+  const top=new T.Mesh(ribbonGeo(L,n,cx,()=>.5,.42,1.5),curbRibMat);top.receiveShadow=true;gr.add(top);
+  for(const e of[-.25,.25])gr.add(new T.Mesh(wallGeo(L,n,u=>cx(u)+e,0,.42,1.5),curbRibMat));
   const es=new T.Mesh(ribbonGeo(L,n,u=>f(u)+side*1,()=>1,.04,4),edgeStripMat);es.receiveShadow=true;gr.add(es);
 }
 function lampPost(g,x,z){mesh(G.cyl,poleMat,x,1.6,z,.06,3.2,.06,g);mesh(G.sph,bulbMat,x,3.25,z,.15,.15,.15,g).castShadow=false}
@@ -701,7 +698,7 @@ function addXFork(n){
 }
 function stepXFork(p,z){
   if(state!=='play'||p.dead)return;
-  if(!p.warned&&z>-70){p.warned=1;toast(p.n===3?'The road splits 3 ways! Pick one':'The road splits! Go left or right')}
+  if(!p.warned&&z>-70){p.warned=1;toast(p.n===3?'The field splits 3 ways! Pick one':'The field splits! Go left or right')}
   if(p.n===2&&!p.nudged&&z>-7&&pl.lane===0){p.nudged=1;pl.prev=0;pl.lane=pl.x<-.05?-1:pl.x>.05?1:(Math.random()<.5?-1:1);toast('Pick a side!')}
   if(!FK&&z>=0){const want=p.n===3?pl.lane:(pl.lane<0?-1:1),B=p.br.find(b=>b.k===want)||p.br[0];FK={p,B};pl.x-=B.s;pl.lane=0;pl.prev=0;sfx('power');toast(XF_T[B.ty][0].replace(' +300','')+'! No turning back')}
   if(FK&&FK.p===p&&z>=XF.Lt+15)xfExit(p);
