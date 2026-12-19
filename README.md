@@ -2,7 +2,7 @@
 
 A 3D endless runner game that runs in the browser, on phones and computers. A fiery Lava Monster chases you across candy fields through five worlds, day and night. Swipe to change lanes, jump and slide. Pick your route where the field splits left and right, find your way through pitch-black dark zones with your lamp, cross bridges and race through tunnels. Collect coins and chocolate, grab power-ups (jetpack, magnet, shield, super sneakers, double score), unlock characters and buy upgrades.
 
-You run on green grass fields instead of roads: mowed grass with rows of daisies marking the three lanes and leafy hedges along the edges. All the coins, chocolate, obstacles and power-ups are on the fields.
+You run on green grass fields instead of roads: mowed grass with rows of daisies marking the three lanes and leafy hedges along the edges. All the coins, chocolate, obstacles and power-ups are on the fields. The field changes with each world: green grass in Candy Meadow, golden dry grass in Chocolate Canyon, snow in Frosty Peaks, glowing teal grass in Midnight Carnival and burnt grass with glowing embers in Fudge Volcano.
 
 ## Play
 
