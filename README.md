@@ -13,11 +13,15 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repository (Set
 - Swipe down: slide
 - Tap: slow down for 3 seconds (the monster catches up)
 - Double tap: speed up for 3 seconds
+- Triple tap: fly for up to 12 seconds (then wings recharge for 15 seconds)
+- Four taps: open your parachute and land slowly
 - 💡 Lamp button: light up the road at night and in dark zones
 - 🦨 Spray button: skunk spray scares the Lava Monster away for 12 seconds (recharges in 25 seconds)
-- Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, L for the lamp, K for skunk spray, P to pause
+- Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, L for the lamp, K for skunk spray, F to fly, G to land, P to pause
 
 ## Forks in the road
+
+Some forks split the road into 2 or 3 separate roads that never join again. Each road has its own sign (Coin Trail, Shortcut +300 or Power Path) and runs into its own tunnel through Choco Mountain, so once you pick one there is no turning back. Change lanes before the fork to choose your road.
 
 Sometimes the road splits into two separate paths around an island. Swipe left or right before the split to choose: one side is the Coin Path, full of coins, and the other is a Shortcut with more obstacles and 300 bonus points. The signs at the split tell you which is which.
 
