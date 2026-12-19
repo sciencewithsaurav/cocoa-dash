@@ -15,6 +15,8 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repository (Set
 - Double tap: speed up for 3 seconds
 - Triple tap: fly for up to 12 seconds (then wings recharge for 15 seconds)
 - Four taps: open your parachute and land slowly
+
+When you fly, the Lava Monster spreads its lava wings and flies after you, using fire jets under its feet. It can only fly while you do. Every 10–16 seconds it lunges forward to grab you. If you trip over anything during a lunge, it catches you.
 - 💡 Lamp button: light up the road at night and in dark zones
 - 🦨 Spray button: skunk spray scares the Lava Monster away for 12 seconds (recharges in 25 seconds)
 - Keyboard: arrow keys or WASD, Space to jump, Q to slow down, E to speed up, L for the lamp, K for skunk spray, F to fly, G to land, P to pause
